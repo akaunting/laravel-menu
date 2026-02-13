@@ -3,7 +3,6 @@
 namespace Akaunting\Menu\Tests;
 
 use Akaunting\Menu\Provider;
-use Collective\Html\HtmlServiceProvider;
 use Orchestra\Testbench\TestCase as OrchestraTestCase;
 
 abstract class TestCase extends OrchestraTestCase
@@ -16,7 +15,6 @@ abstract class TestCase extends OrchestraTestCase
     protected function getPackageProviders($app)
     {
         return [
-            HtmlServiceProvider::class,
             Provider::class,
         ];
     }

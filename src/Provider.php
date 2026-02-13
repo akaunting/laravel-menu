@@ -2,7 +2,6 @@
 
 namespace Akaunting\Menu;
 
-use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\ServiceProvider;
 
 class Provider extends ServiceProvider
@@ -35,25 +34,8 @@ class Provider extends ServiceProvider
      */
     public function register()
     {
-        $this->registerHtmlPackage();
-
         $this->mergeConfigFrom(__DIR__ . '/Config/menu.php', 'menu');
 
         $this->loadViewsFrom(__DIR__ . '/Resources/views', 'menu');
-    }
-
-    /**
-     * Register "iluminate/html" package.
-     */
-    private function registerHtmlPackage()
-    {
-        $this->app->register('Collective\Html\HtmlServiceProvider');
-
-        $aliases = [
-            'HTML' => 'Collective\Html\HtmlFacade',
-            'Form' => 'Collective\Html\FormFacade',
-        ];
-
-        AliasLoader::getInstance($aliases)->register();
     }
 }
