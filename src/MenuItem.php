@@ -3,7 +3,6 @@
 namespace Akaunting\Menu;
 
 use Closure;
-use Collective\Html\HtmlFacade as HTML;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Arr;
@@ -424,7 +423,7 @@ class MenuItem implements Arrayable
     /**
      * Get HTML attribute data.
      *
-     * @return mixed
+     * @return string
      */
     public function getAttributes()
     {
@@ -432,7 +431,31 @@ class MenuItem implements Arrayable
 
         Arr::forget($attributes, ['active', 'icon', 'search_keywords']);
 
-        return HTML::attributes($attributes);
+        return $this->renderHtmlAttributes($attributes);
+    }
+
+    /**
+     * Build an HTML attribute string from an array.
+     *
+     * @param array $attributes
+     *
+     * @return string
+     */
+    protected function renderHtmlAttributes(array $attributes)
+    {
+        $html = [];
+
+        foreach ($attributes as $key => $value) {
+            if (is_numeric($key)) {
+                $key = $value;
+            }
+
+            if (!is_null($value)) {
+                $html[] = $key . '="' . e($value) . '"';
+            }
+        }
+
+        return count($html) > 0 ? ' ' . implode(' ', $html) : '';
     }
 
     /**
