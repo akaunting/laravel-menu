@@ -1,6 +1,16 @@
 name: Tests
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   tests:
@@ -9,34 +19,90 @@ jobs:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
-        php: ['8.0', '8.1', '8.2']
-        laravel: [9.*, 10.*]
+        php: ['8.0', '8.1', '8.2', '8.3', '8.4']
+        laravel: ['9', '10', '11', '12', '13']
         stability: [prefer-lowest, prefer-stable]
         include:
-          - laravel: 9.*
-            testbench: 7.*
-          - laravel: 10.*
-            testbench: 8.*
+          - laravel: '9'
+            testbench: '7'
+          - laravel: '10'
+            testbench: '8'
+          - laravel: '11'
+            testbench: '9'
+          - laravel: '12'
+            testbench: '10'
+          - laravel: '13'
+            testbench: '11'
         exclude:
-          - laravel: 10.*
-            php: 8.0
+          - laravel: '9'
+            php: '8.3'
+          - laravel: '9'
+            php: '8.4'
+          - laravel: '10'
+            php: '8.0'
+          - laravel: '10'
+            php: '8.4'
+          - laravel: '11'
+            php: '8.0'
+          - laravel: '11'
+            php: '8.1'
+          - laravel: '12'
+            php: '8.0'
+          - laravel: '12'
+            php: '8.1'
+          - laravel: '13'
+            php: '8.0'
+          - laravel: '13'
+            php: '8.1'
+          - laravel: '13'
+            php: '8.2'
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: bcmath, ctype, dom, fileinfo, intl, gd, json, mbstring, pdo, pdo_sqlite, openssl, sqlite, xml, zip
+          extensions: dom, fileinfo, intl, mbstring, pdo_sqlite
           coverage: none
+
+      # Laravel 9, 10 and 11 are end-of-life: every release of them (or of
+      # Carbon 2, which they need) has a published security advisory, so
+      # Composer refuses to install them by default. This only affects the
+      # package's own test install, never applications that require it.
+      - name: Allow end-of-life Laravel versions
+        if: matrix.laravel <= 11
+        run: composer config policy.advisories.block false || composer config audit.block-insecure false
 
       - name: Install dependencies
         run: |
-          composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
-          composer update --${{ matrix.stability }} --prefer-dist --no-interaction
+          composer require "illuminate/support:${{ matrix.laravel }}.*" "orchestra/testbench:${{ matrix.testbench }}.*" --no-interaction --no-update
+          composer update --${{ matrix.stability }} --prefer-dist --no-interaction --no-progress
 
       - name: Execute tests
         run: vendor/bin/phpunit
+
+  static-analysis:
+    name: Static analysis
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Run PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G

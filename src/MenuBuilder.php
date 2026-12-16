@@ -2,8 +2,10 @@
 
 namespace Akaunting\Menu;
 
+use Akaunting\Menu\Presenters\PresenterInterface;
 use Countable;
 use Illuminate\Contracts\Config\Repository;
+use InvalidArgumentException;
 use Illuminate\View\Factory as ViewFactory;
 use Illuminate\Support\Arr;
 
@@ -26,7 +28,7 @@ class MenuBuilder implements Countable
     /**
      * Default presenter class.
      *
-     * @var string
+     * @var mixed  class-string of a PresenterInterface, or an instance
      */
     protected $presenter = Presenters\Bootstrap3\Navbar::class;
 
@@ -54,7 +56,7 @@ class MenuBuilder implements Countable
     /**
      * The name of view presenter.
      *
-     * @var string
+     * @var string|null
      */
     protected $view;
 
@@ -112,7 +114,7 @@ class MenuBuilder implements Countable
      * @param  callable|null $callback
      * @return mixed
      */
-    public function whereTitle($title, callable $callback = null)
+    public function whereTitle($title, ?callable $callback = null)
     {
         $item = $this->findBy('title', $title);
 
@@ -231,7 +233,7 @@ class MenuBuilder implements Countable
     /**
      * Set new presenter class.
      *
-     * @param string $presenter
+     * @param string|\Akaunting\Menu\Presenters\PresenterInterface $presenter
      */
     public function setPresenter($presenter)
     {
@@ -242,9 +244,27 @@ class MenuBuilder implements Countable
      * Get presenter instance.
      *
      * @return \Akaunting\Menu\Presenters\PresenterInterface
+     *
+     * @throws \InvalidArgumentException
      */
     public function getPresenter()
     {
+        if ($this->presenter instanceof PresenterInterface) {
+            return $this->presenter;
+        }
+
+        if (
+            !is_string($this->presenter)
+            || !class_exists($this->presenter)
+            || !is_subclass_of($this->presenter, PresenterInterface::class)
+        ) {
+            throw new InvalidArgumentException(sprintf(
+                'Menu presenter [%s] must be a class implementing %s.',
+                is_string($this->presenter) ? $this->presenter : get_debug_type($this->presenter),
+                PresenterInterface::class
+            ));
+        }
+
         return new $this->presenter();
     }
 
@@ -273,6 +293,10 @@ class MenuBuilder implements Countable
      */
     public function hasStyle($name)
     {
+        if (!is_string($name) && !is_int($name)) {
+            return false;
+        }
+
         return array_key_exists($name, $this->getStyles());
     }
 
@@ -283,7 +307,7 @@ class MenuBuilder implements Countable
      */
     public function getStyles()
     {
-        return $this->styles ?: $this->config->get('menu.styles');
+        return $this->styles ?: (array) $this->config->get('menu.styles', []);
     }
 
     /**
@@ -295,9 +319,13 @@ class MenuBuilder implements Countable
      */
     public function getStyle($name)
     {
-        $style = $this->getStyles();
+        $styles = $this->getStyles();
 
-        return $style[$name];
+        if (!array_key_exists($name, $styles)) {
+            throw new InvalidArgumentException(sprintf('Menu style [%s] is not defined.', $name));
+        }
+
+        return $styles[$name];
     }
 
     /**
@@ -326,7 +354,7 @@ class MenuBuilder implements Countable
     /**
      * Resolves a key from the bindings array.
      *
-     * @param  string|array $key
+     * @param  mixed $key
      * @return mixed
      */
     public function resolve($key)
@@ -335,16 +363,21 @@ class MenuBuilder implements Countable
             foreach ($key as $k => $v) {
                 $key[$k] = $this->resolve($v);
             }
-        } elseif (is_string($key)) {
-            $matches = [];
-
-            preg_match_all('/{[\s]*?([^\s]+)[\s]*?}/i', $key, $matches, PREG_SET_ORDER);
-
-            foreach ($matches as $match) {
-                if (array_key_exists($match[1], $this->bindings)) {
-                    $key = preg_replace('/' . $match[0] . '/', $this->bindings[$match[1]], $key, 1);
+        } elseif (is_string($key) && !empty($this->bindings) && strpos($key, '{') !== false) {
+            // Replace "{name}" / "{ name }" placeholders with their binding values.
+            // A callback is used so binding values are inserted literally
+            // ("$1" or "\\1" in a value is never treated as a back-reference).
+            $key = preg_replace_callback('/\{\s*([^\s{}]+)\s*\}/', function ($match) {
+                if (!array_key_exists($match[1], $this->bindings)) {
+                    return $match[0];
                 }
-            }
+
+                $value = $this->bindings[$match[1]];
+
+                return is_scalar($value) || (is_object($value) && method_exists($value, '__toString'))
+                    ? (string) $value
+                    : $match[0];
+            }, $key);
         }
 
         return $key;
@@ -358,13 +391,32 @@ class MenuBuilder implements Countable
      */
     protected function resolveItems(array &$items)
     {
-        $resolver = function ($property) {
-            return $this->resolve($property) ?: $property;
-        };
+        if (empty($this->bindings)) {
+            return;
+        }
 
-        $totalItems = count($items);
-        for ($i = 0; $i < $totalItems; $i++) {
-            $items[$i]->fill(array_map($resolver, $items[$i]->getProperties()));
+        foreach ($items as $item) {
+            $resolved = [];
+
+            // Only re-fill properties that actually contain bindings, so values
+            // changed after creation (e.g. via order()) are not overwritten.
+            foreach ($item->getProperties() as $key => $value) {
+                $value = $this->resolve($value);
+
+                if ($value !== $item->getProperties()[$key]) {
+                    $resolved[$key] = $value;
+                }
+            }
+
+            if (!empty($resolved)) {
+                $item->fill($resolved);
+            }
+
+            $children = $item->getChilds();
+
+            if (!empty($children)) {
+                $this->resolveItems($children);
+            }
         }
     }
 
@@ -388,11 +440,11 @@ class MenuBuilder implements Countable
      * Create new menu with dropdown.
      *
      * @param $title
-     * @param callable $callback
+     * @param \Closure $callback
      * @param array    $attributes
      * @param string|null $fragment
      *
-     * @return $this
+     * @return \Akaunting\Menu\MenuItem
      */
     public function dropdown($title, \Closure $callback, $order = null, array $attributes = [], $fragment = null)
     {
@@ -427,7 +479,7 @@ class MenuBuilder implements Countable
      * @param array $attributes
      * @param string|null $fragment
      *
-     * @return static
+     * @return \Akaunting\Menu\MenuItem
      */
     public function route($route, $title, $parameters = [], $order = null, $attributes = [], $fragment = null)
     {
@@ -475,7 +527,7 @@ class MenuBuilder implements Countable
      * @param array $attributes
      * @param string|null $fragment
      *
-     * @return static
+     * @return \Akaunting\Menu\MenuItem
      */
     public function url($url, $title, $order = 0, $attributes = [], $fragment = null)
     {
@@ -504,7 +556,7 @@ class MenuBuilder implements Countable
      * Add new divider item.
      *
      * @param int $order
-     * @return \Akaunting\Menu\MenuItem
+     * @return $this
      */
     public function addDivider($order = null)
     {
@@ -519,7 +571,7 @@ class MenuBuilder implements Countable
     /**
      * Add new header item.
      *
-     * @return \Akaunting\Menu\MenuItem
+     * @return $this
      */
     public function addHeader($title, $order = null)
     {
@@ -586,7 +638,7 @@ class MenuBuilder implements Countable
         $this->resolveItems($this->items);
 
         if (!is_null($this->view)) {
-            return $this->renderView($presenter);
+            return $this->renderView($presenter)->render();
         }
 
         if ($this->hasStyle($presenter)) {
@@ -603,7 +655,7 @@ class MenuBuilder implements Countable
     /**
      * Render menu via view presenter.
      *
-     * @return \Illuminate\View\View
+     * @return \Illuminate\Contracts\View\View
      */
     public function renderView($presenter = null)
     {
@@ -673,7 +725,7 @@ class MenuBuilder implements Countable
      */
     public function getOrderedItems()
     {
-        if (config('menu.ordering') || $this->ordering) {
+        if ($this->config->get('menu.ordering') || $this->ordering) {
             return $this->toCollection()->sortBy(function ($item) {
                 return $item->order;
             })->all();

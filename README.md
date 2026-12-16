@@ -7,6 +7,16 @@
 
 This package intends to create and manage menus and sidebars for your Laravel app. It ships with ready-to-go presenters and you can create your own ones.
 
+## Requirements
+
+| Laravel | PHP       |
+|---------|-----------|
+| 9.x     | 8.0 - 8.2 |
+| 10.x    | 8.1 - 8.3 |
+| 11.x    | 8.2 - 8.4 |
+| 12.x    | 8.2 - 8.4 |
+| 13.x    | 8.3 - 8.4 |
+
 ## Getting Started
 
 ### 1. Install
@@ -38,6 +48,28 @@ php artisan vendor:publish --tag=menu
 
 You can change the configuration from `config/menu.php` file
 
+## Security
+
+The built-in presenters and views escape menu titles, icons, URLs and HTML attributes, so menu data coming from users, modules or translations cannot inject HTML or JavaScript. URLs using the `javascript:`, `vbscript:` or `data:` schemes are replaced with `#`.
+
+If you need HTML inside a title (a badge, for example), pass an `Illuminate\Support\HtmlString`; it is printed as-is:
+
+```php
+use Illuminate\Support\HtmlString;
+
+$menu->url('inbox', new HtmlString('Inbox <span class="badge">3</span>'));
+```
+
+To restore the old behaviour of printing titles without escaping, set `'escape' => false` in `config/menu.php`. URLs, icons and attributes are always escaped.
+
+Custom presenters should print titles and URLs through `$this->itemTitle($item)` and `$this->itemUrl($item)`.
+
+## Upgrading from 3.1
+
+- `laravelcollective/html` is no longer required. If your app uses the `HTML` or `Form` facades, require `laravelcollective/html` in your own `composer.json` (Laravel 9/10 only); this package still registers it when it is installed.
+- Menu titles are now escaped. Wrap titles that intentionally contain HTML in `HtmlString`, or set `menu.escape` to `false`.
+- Passing a class that does not implement `Akaunting\Menu\Presenters\PresenterInterface` as presenter now throws an `InvalidArgumentException`.
+
 ## Usage
 
 Check out the [wiki](../../wiki) about the usage and further documentation.
@@ -57,6 +89,7 @@ Please review [our security policy](https://github.com/akaunting/laravel-menu/se
 ## Credits
 
 - [Denis Duliçi](https://github.com/denisdulici)
+- [Cüneyt Şentürk](https://github.com/cuneytsenturk)
 - [All Contributors](../../contributors)
 
 ## License

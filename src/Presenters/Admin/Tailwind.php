@@ -3,7 +3,7 @@
 namespace Akaunting\Menu\Presenters\Admin;
 
 use Akaunting\Menu\Presenters\Presenter;
-use Illuminate\Support\Str;
+use Akaunting\Menu\Support\Html;
 
 class Tailwind extends Presenter
 {
@@ -35,9 +35,9 @@ class Tailwind extends Presenter
     public function getMenuWithoutDropdownWrapper($item)
     {
         return '<li class="group relative pb-2.5 text-sm">
-                    <a class="' . $this->getClass($item) . '' . $this->getActiveState($item) . '" href="' . $item->getUrl() . '" ' . $item->getAttributes() . '>
+                    <a class="' . $this->getClass($item) . '' . $this->getActiveState($item) . '" href="' . $this->itemUrl($item) . '" ' . $item->getAttributes() . '>
                         ' . $this->getIcon($item) . '
-                        ' . $item->title . '
+                        ' . $this->itemTitle($item) . '
                         <span class="bg-purple absolute h-5 -right-5 rounded-tl-lg rounded-bl-lg opacity-0 group-hover:opacity-100 transition-all pointer-events-none" style="width: 5px;"></span>
                     </a>
                 </li>'
@@ -91,7 +91,7 @@ class Tailwind extends Presenter
      */
     public function getHeaderWrapper($item)
     {
-        return '<h6 class="navbar-heading p-0 text-muted">' . $item->title . '</h6>';
+        return '<h6 class="navbar-heading p-0 text-muted">' . $this->itemTitle($item) . '</h6>';
     }
 
     /**
@@ -99,14 +99,14 @@ class Tailwind extends Presenter
      */
     public function getMenuWithDropDownWrapper($item)
     {
-        $id = Str::slug($item->title);
+        $id = $this->itemId($item);
 
         return '
         <details ' . $this->getActiveStateOnChild($item) . '>
             <summary class="block" href="#navbar-' . $id . '">
                 <div class="relative pb-2.5 flex items-center cursor-pointer text-purple text-sm">
                     ' . $this->getIcon($item) . '
-                    ' . $item->title . '
+                    ' . $this->itemTitle($item) . '
                     ' . $this->getChevron($item) . '
                 </div>
             </summary>
@@ -124,17 +124,17 @@ class Tailwind extends Presenter
      *
      * @param \Akaunting\Menu\MenuItem $item
      *
-     * @return string`
+     * @return string
      */
     public function getMultiLevelDropdownWrapper($item)
     {
-        $id = Str::slug($item->title);
+        $id = $this->itemId($item);
 
         return '<details class="relative" ' . $this->getActiveStateOnChild($item) . '>
                     <summary class="' . $this->getClass($item) . '" href="#navbar-' . $id . '" aria-controls="navbar-' . $id . '">
                         <div class="pb-2.5 flex items-center cursor-pointer text-purple text-sm ' . $this->getActiveState($item) . '">
                             ' . $this->getIcon($item) . '
-                            ' . $item->title . '
+                            ' . $this->itemTitle($item) . '
                             <span class="bg-purple absolute h-5 -right-5 rounded-tl-lg rounded-bl-lg opacity-0 group-hover:opacity-100 transition-all pointer-events-none" style="width: 5px;"></span>
                             ' . $this->getChevron($item) . '
                         </div>
@@ -165,7 +165,7 @@ class Tailwind extends Presenter
         $attributes = $item->attributes;
 
         if (!empty($attributes['class'])) {
-            $class .= ' ' . $attributes['class'];
+            $class .= ' ' . Html::attribute(is_array($attributes['class']) ? implode(' ', $attributes['class']) : $attributes['class']);
         }
 
         return $class;
@@ -180,7 +180,7 @@ class Tailwind extends Presenter
         $state = empty($item->getChilds()) ? $this->iconState($item) : $this->iconChildState($item);
 
         return '<div class="w-8 h-8 flex items-center justify-center">
-                    <span class="material-icons' . $state . ' text-purple text-2xl">' . $item->icon . '</span>
+                    <span class="material-icons' . $state . ' text-purple text-2xl">' . Html::attribute($item->icon) . '</span>
                 </div>' . PHP_EOL;
     }
 

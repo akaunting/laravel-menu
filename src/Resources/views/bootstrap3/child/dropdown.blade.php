@@ -1,11 +1,11 @@
-<li class="dropdown-submenu {{ $item->hasActiveOnChild() ? 'active' : '' }}">
+<li class="dropdown-submenu {{ $child->hasActiveOnChild() ? 'active' : '' }}">
 	<a tabindex="-1" href="#">{{ $child->title }}</a>
 	<ul class="dropdown-menu">
-		@foreach ($child->childs as $item)
-			@if ($item->hasChilds())
-				@include('menu::bootstrap3.child.dropdown', ['child' => $item])
+		@foreach ($child->getChilds() as $subChild)
+			@if ($subChild->hasChilds())
+				@include('menu::bootstrap3.child.dropdown', ['child' => $subChild])
 			@else
-				@include('menu::bootstrap3.child.item', compact('item'))
+				@include('menu::bootstrap3.child.item', ['item' => $subChild])
 			@endif
 		@endforeach
 	</ul>
