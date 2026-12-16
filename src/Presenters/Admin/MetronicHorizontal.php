@@ -9,6 +9,7 @@
 namespace Akaunting\Menu\Presenters\Admin;
 
 use Akaunting\Menu\Presenters\Presenter;
+use Illuminate\Support\Facades\Request;
 
 class MetronicHorizontal extends Presenter
 {
@@ -33,7 +34,7 @@ class MetronicHorizontal extends Presenter
      */
     public function getMenuWithoutDropdownWrapper($item)
     {
-        return '<li ' . $this->getActiveState($item) . '>' . $item->getIcon() . '<a href="' . $item->getUrl() . '" class="m-menu__link"><span class="m-menu__item-here"></span><span class="m-menu__link-text">' . $item->title . '</span></a></li>';
+        return '<li ' . $this->getActiveState($item) . '>' . $item->getIcon() . '<a href="' . $this->itemUrl($item) . '" class="m-menu__link"><span class="m-menu__item-here"></span><span class="m-menu__link-text">' . $this->itemTitle($item) . '</span></a></li>';
     }
 
     /**
@@ -41,7 +42,7 @@ class MetronicHorizontal extends Presenter
      */
     public function getActiveState($item)
     {
-        return \Request::is($item->getRequest()) ? ' class="m-menu__item  m-menu__item--rel active"' : 'class="m-menu__item  m-menu__item--rel"';
+        return Request::is($item->getRequest()) ? ' class="m-menu__item  m-menu__item--rel active"' : 'class="m-menu__item  m-menu__item--rel"';
     }
 
     /**
@@ -57,7 +58,7 @@ class MetronicHorizontal extends Presenter
      */
     public function getMenuWithDropDownWrapper($item)
     {
-        if ($item->title == '...') {
+        if ($this->itemTitle($item) == '...') {
             return '<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel"  data-menu-submenu-toggle="click" aria-haspopup="true">
                             <a  href="#" class="m-menu__link m-menu__toggle">
                                 <span class="m-menu__item-here"></span>
@@ -76,7 +77,7 @@ class MetronicHorizontal extends Presenter
                             <a  href="#" class="m-menu__link m-menu__toggle">
                                 ' . $item->getIcon() . '
                                 <span class="m-menu__link-text">
-                                    ' . $item->title . '
+                                    ' . $this->itemTitle($item) . '
                                 </span>
                                 <i class="m-menu__hor-arrow la la-angle-down"></i>
                                 <i class="m-menu__ver-arrow la la-angle-right"></i>
@@ -97,7 +98,7 @@ class MetronicHorizontal extends Presenter
                             <a  href="#" class="m-menu__link m-menu__toggle">
                                 ' . $item->getIcon() . '
                                 <span class="m-menu__link-text">
-                                    ' . $item->title . '
+                                    ' . $this->itemTitle($item) . '
                                 </span>
                                 <i class="m-menu__hor-arrow la la-angle-right"></i>
                                 <i class="m-menu__ver-arrow la la-angle-right"></i>

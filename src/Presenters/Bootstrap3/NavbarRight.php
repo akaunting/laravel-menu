@@ -19,7 +19,7 @@ class NavbarRight extends Navbar
     {
         return '<li class="dropdown pull-right">
 			      <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-					' . $item->getIcon() . ' ' . $item->title . '
+					' . $item->getIcon() . ' ' . $this->itemTitle($item) . '
 			      	<b class="caret"></b>
 			      </a>
 			      <ul class="dropdown-menu">

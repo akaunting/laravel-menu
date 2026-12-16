@@ -27,7 +27,7 @@ class Adminlte extends Presenter
      */
     public function getMenuWithoutDropdownWrapper($item)
     {
-        return '<li' . $this->getActiveState($item) . '><a href="' . $item->getUrl() . '" ' . $item->getAttributes() . '>' . $item->getIcon() . ' <span>' . $item->title . '</span></a></li>' . PHP_EOL;
+        return '<li' . $this->getActiveState($item) . '><a href="' . $this->itemUrl($item) . '" ' . $item->getAttributes() . '>' . $item->getIcon() . ' <span>' . $this->itemTitle($item) . '</span></a></li>' . PHP_EOL;
     }
 
     /**
@@ -64,7 +64,7 @@ class Adminlte extends Presenter
      */
     public function getHeaderWrapper($item)
     {
-        return '<li class="header">' . $item->title . '</li>';
+        return '<li class="header">' . $this->itemTitle($item) . '</li>';
     }
 
     /**
@@ -74,7 +74,7 @@ class Adminlte extends Presenter
     {
         return '<li class="treeview' . $this->getActiveStateOnChild($item, ' active') . '">
 		          <a href="#">
-					' . $item->getIcon() . ' <span>' . $item->title . '</span>
+					' . $item->getIcon() . ' <span>' . $this->itemTitle($item) . '</span>
                     <span class="pull-right-container">
                       <i class="fa fa-angle-left pull-right"></i>
                     </span>
@@ -91,13 +91,13 @@ class Adminlte extends Presenter
      *
      * @param \Akaunting\Menu\MenuItem $item
      *
-     * @return string`
+     * @return string
      */
     public function getMultiLevelDropdownWrapper($item)
     {
         return '<li class="treeview' . $this->getActiveStateOnChild($item, ' active') . '">
 		          <a href="#">
-					' . $item->getIcon() . ' <span>' . $item->title . '</span>
+					' . $item->getIcon() . ' <span>' . $this->itemTitle($item) . '</span>
 			      	<span class="pull-right-container">
                       <i class="fa fa-angle-left pull-right"></i>
                     </span>

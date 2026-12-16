@@ -19,10 +19,6 @@ class Provider extends ServiceProvider
             __DIR__ . '/Resources/views' => base_path('resources/views/vendor/akaunting/menu'),
         ], 'menu');
 
-        $this->app->singleton('menu', function ($app) {
-            return new Menu($app['view'], $app['config']);
-        });
-
         if (file_exists($file = app_path('Support/menus.php'))) {
             require_once($file);
         }
@@ -37,16 +33,29 @@ class Provider extends ServiceProvider
     {
         $this->registerHtmlPackage();
 
+        $this->app->singleton('menu', function ($app) {
+            return new Menu($app['view'], $app['config']);
+        });
+
+        $this->app->alias('menu', Menu::class);
+
         $this->mergeConfigFrom(__DIR__ . '/Config/menu.php', 'menu');
 
         $this->loadViewsFrom(__DIR__ . '/Resources/views', 'menu');
     }
 
     /**
-     * Register "iluminate/html" package.
+     * Register the "laravelcollective/html" package when it is installed.
+     *
+     * The package is no longer required (it is abandoned and does not support
+     * Laravel 11+), but apps that still install it keep the HTML/Form aliases.
      */
     private function registerHtmlPackage()
     {
+        if (!class_exists('Collective\Html\HtmlServiceProvider')) {
+            return;
+        }
+
         $this->app->register('Collective\Html\HtmlServiceProvider');
 
         $aliases = [

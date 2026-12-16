@@ -19,7 +19,7 @@ class Nav extends Navbar
     {
         return '<li class="dropdown' . $this->getActiveStateOnChild($item, ' active open') . '">
 		          <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-					' . $item->getIcon() . ' ' . $item->title . '
+					' . $item->getIcon() . ' ' . $this->itemTitle($item) . '
 			      	<b class="caret pull-right"></b>
 			      </a>
 			      <ul class="dropdown-menu navmenu-nav">
@@ -34,13 +34,13 @@ class Nav extends Navbar
      *
      * @param \Akaunting\Menu\MenuItem $item
      *
-     * @return string`
+     * @return string
      */
     public function getMultiLevelDropdownWrapper($item)
     {
         return '<li class="dropdown' . $this->getActiveStateOnChild($item, ' active open') . '">
 		          <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-					' . $item->getIcon() . ' ' . $item->title . '
+					' . $item->getIcon() . ' ' . $this->itemTitle($item) . '
 			      	<b class="caret pull-right caret-right"></b>
 			      </a>
 			      <ul class="dropdown-menu navmenu-nav">

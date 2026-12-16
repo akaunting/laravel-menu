@@ -4,9 +4,9 @@
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
-    @foreach ($item->childs as $child)
+    @foreach ($item->getChilds() as $child)
     	@if ($child->hasChilds())
-  			@include('menu::bootstrap3.child.dropdown', ['item' => $child])
+  			@include('menu::bootstrap3.child.dropdown', ['child' => $child])
     	@else
   			@include('menu::bootstrap3.item.item', ['item' => $child])
     	@endif

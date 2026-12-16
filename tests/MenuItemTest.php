@@ -13,23 +13,21 @@ class MenuItemTest extends TestCase
      */
     private $menu;
 
-    public function setUp() : void
+    protected function setUp(): void
     {
         parent::setUp();
 
         $this->menu = app(Menu::class);
     }
 
-    /** @test */
-    public function it_can_make_an_empty_menu_item()
+    public function test_it_can_make_an_empty_menu_item()
     {
         $menuItem = MenuItem::make([]);
 
         $this->assertInstanceOf(MenuItem::class, $menuItem);
     }
 
-    /** @test */
-    public function it_can_set_properties_on_menu_item()
+    public function test_it_can_set_properties_on_menu_item()
     {
         $properties = [
             'url' => 'my.url',
@@ -48,8 +46,7 @@ class MenuItemTest extends TestCase
         $this->assertEquals($properties, $menuItem->getProperties());
     }
 
-    /** @test */
-    public function it_can_fill_a_menu_item_with_allowed_properties()
+    public function test_it_can_fill_a_menu_item_with_allowed_properties()
     {
         $properties = [
             'url' => 'my.url',
@@ -76,16 +73,14 @@ class MenuItemTest extends TestCase
         $this->assertSame(1, $menuItem->order);
     }
 
-    /** @test */
-    public function it_can_set_icon_via_attributes()
+    public function test_it_can_set_icon_via_attributes()
     {
         $menuItem = MenuItem::make(['attributes' => ['icon' => 'fa fa-user']]);
 
         $this->assertEquals('fa fa-user', $menuItem->icon);
     }
 
-    /** @test */
-    public function it_can_add_a_child_menu_item()
+    public function test_it_can_add_a_child_menu_item()
     {
         $menuItem = MenuItem::make(['title' => 'Parent Item']);
         $menuItem->child(['title' => 'Child Item']);
@@ -93,8 +88,7 @@ class MenuItemTest extends TestCase
         $this->assertCount(1, $menuItem->getChilds());
     }
 
-    /** @test */
-    public function it_can_get_ordered_children()
+    public function test_it_can_get_ordered_children()
     {
         $this->app['config']->set('menu.ordering', true);
         $menuItem = MenuItem::make(['title' => 'Parent Item']);
@@ -106,8 +100,7 @@ class MenuItemTest extends TestCase
         $this->assertEquals('Child Item', $children[0]->title);
     }
 
-    /** @test */
-    public function it_can_create_a_dropdown_menu_item()
+    public function test_it_can_create_a_dropdown_menu_item()
     {
         $menuItem = MenuItem::make(['title' => 'Parent Item']);
         $menuItem->dropdown('Dropdown item', function (MenuItem $sub) {
@@ -118,8 +111,7 @@ class MenuItemTest extends TestCase
         $this->assertCount(2, $menuItem->getChilds()[0]->getChilds());
     }
 
-    /** @test */
-    public function it_can_make_a_simple_route_menu_item()
+    public function test_it_can_make_a_simple_route_menu_item()
     {
         $menuItem = MenuItem::make(['title' => 'Parent Item']);
         $menuItem->dropdown('Dropdown item', function (MenuItem $sub) {
@@ -133,8 +125,7 @@ class MenuItemTest extends TestCase
         $this->assertEquals(['user_id' => 1], $childMenuItem->route[1]);
     }
 
-    /** @test */
-    public function it_can_make_a_route_menu_item()
+    public function test_it_can_make_a_route_menu_item()
     {
         $menuItem = MenuItem::make(['title' => 'Parent Item']);
         $menuItem->dropdown('Dropdown item', function (MenuItem $sub) {
@@ -150,8 +141,7 @@ class MenuItemTest extends TestCase
         $this->assertEquals(['my-attr' => 'value'], $childMenuItem->attributes);
     }
 
-    /** @test */
-    public function it_can_make_a_simple_url_menu_item()
+    public function test_it_can_make_a_simple_url_menu_item()
     {
         $menuItem = MenuItem::make(['title' => 'Parent Item']);
         $menuItem->dropdown('Dropdown item', function (MenuItem $sub) {
@@ -165,8 +155,7 @@ class MenuItemTest extends TestCase
         $this->assertEquals('Account', $childMenuItem->title);
     }
 
-    /** @test */
-    public function it_can_make_a_url_menu_item()
+    public function test_it_can_make_a_url_menu_item()
     {
         $menuItem = MenuItem::make(['title' => 'Parent Item']);
         $menuItem->dropdown('Dropdown item', function (MenuItem $sub) {
@@ -182,8 +171,7 @@ class MenuItemTest extends TestCase
         $this->assertEquals(['my-attr' => 'value'], $childMenuItem->attributes);
     }
 
-    /** @test */
-    public function it_can_add_a_menu_item_divider()
+    public function test_it_can_add_a_menu_item_divider()
     {
         $menuItem = MenuItem::make(['title' => 'Parent Item']);
         $menuItem->dropdown('Dropdown item', function (MenuItem $sub) {
@@ -199,8 +187,7 @@ class MenuItemTest extends TestCase
         $this->assertTrue($dividerMenuItem->isDivider());
     }
 
-    /** @test */
-    public function it_can_add_a_header_menu_item()
+    public function test_it_can_add_a_header_menu_item()
     {
         $menuItem = MenuItem::make(['title' => 'Parent Item']);
         $menuItem->dropdown('Dropdown item', function (MenuItem $sub) {
@@ -217,16 +204,14 @@ class MenuItemTest extends TestCase
         $this->assertTrue($headerItem->isHeader());
     }
 
-    /** @test */
-    public function it_can_get_the_correct_url_for_url_type()
+    public function test_it_can_get_the_correct_url_for_url_type()
     {
         $menuItem = MenuItem::make(['url' => 'settings/account', 'title' => 'Parent Item']);
 
         $this->assertEquals('http://localhost/settings/account', $menuItem->getUrl());
     }
 
-    /** @test */
-    public function it_can_get_the_correct_url_for_route_type()
+    public function test_it_can_get_the_correct_url_for_route_type()
     {
         $this->app['router']->get('settings/account', ['as' => 'settings.account']);
         $menuItem = MenuItem::make(['title' => 'Parent Item']);
@@ -239,56 +224,49 @@ class MenuItemTest extends TestCase
         $this->assertEquals('http://localhost/settings/account', $childMenuItem->getUrl());
     }
 
-    /** @test */
-    public function it_can_get_request_uri()
+    public function test_it_can_get_request_uri()
     {
         $menuItem = MenuItem::make(['url' => 'settings/account', 'title' => 'Parent Item']);
 
         $this->assertEquals('settings/account', $menuItem->getRequest());
     }
 
-    /** @test */
-    public function it_can_get_the_icon_html_attribute()
+    public function test_it_can_get_the_icon_html_attribute()
     {
         $menuItem = MenuItem::make(['url' => 'settings/account', 'title' => 'Parent Item', 'icon' => 'fa fa-user']);
 
         $this->assertEquals('<i class="fa fa-user"></i>', $menuItem->getIcon());
     }
 
-    /** @test */
-    public function it_returns_no_icon_if_none_exist()
+    public function test_it_returns_no_icon_if_none_exist()
     {
         $menuItem = MenuItem::make(['url' => 'settings/account', 'title' => 'Parent Item']);
 
         $this->assertNull($menuItem->getIcon());
     }
 
-    /** @test */
-    public function it_returns_default_icon_if_none_exist()
+    public function test_it_returns_default_icon_if_none_exist()
     {
         $menuItem = MenuItem::make(['url' => 'settings/account', 'title' => 'Parent Item']);
 
         $this->assertEquals('<i class="fa fa-user"></i>', $menuItem->getIcon('fa fa-user'));
     }
 
-    /** @test */
-    public function it_can_get_item_properties()
+    public function test_it_can_get_item_properties()
     {
         $menuItem = MenuItem::make(['url' => 'settings/account', 'title' => 'Parent Item']);
 
         $this->assertEquals(['url' => 'settings/account', 'title' => 'Parent Item'], $menuItem->getProperties());
     }
 
-    /** @test */
-    public function it_can_get_item_html_attributes()
+    public function test_it_can_get_item_html_attributes()
     {
         $menuItem = MenuItem::make(['url' => 'settings/account', 'title' => 'Parent Item', 'attributes' => ['my-attr' => 'value']]);
 
         $this->assertEquals(' my-attr="value"', $menuItem->getAttributes());
     }
 
-    /** @test */
-    public function it_can_check_for_a_submenu()
+    public function test_it_can_check_for_a_submenu()
     {
         $menuItem = MenuItem::make(['title' => 'Parent Item']);
         $menuItem->dropdown('Dropdown item', function (MenuItem $sub) {
@@ -300,7 +278,35 @@ class MenuItemTest extends TestCase
         $this->assertTrue($menuItem->hasChilds());
     }
 
-    public function it_can_check_active_state_on_item()
+    public function test_it_can_check_active_state_on_item()
     {
+        $this->visit('settings/account');
+
+        $active = MenuItem::make(['url' => 'settings/account', 'title' => 'Account']);
+        $nested = MenuItem::make(['url' => 'settings', 'title' => 'Settings']);
+        $other = MenuItem::make(['url' => 'reports', 'title' => 'Reports']);
+        $forced = MenuItem::make(['url' => 'reports', 'title' => 'Reports', 'attributes' => ['active' => true]]);
+        $closure = MenuItem::make(['url' => 'reports', 'title' => 'Reports', 'attributes' => ['active' => function () {
+            return true;
+        }]]);
+        $inactive = MenuItem::make(['url' => 'settings/account', 'title' => 'Account', 'attributes' => ['inactive' => true]]);
+
+        $this->assertTrue($active->isActive());
+        $this->assertTrue($nested->isActive());
+        $this->assertFalse($other->isActive());
+        $this->assertTrue($forced->isActive());
+        $this->assertTrue($closure->isActive());
+        $this->assertFalse($inactive->isActive());
+    }
+
+    public function test_it_detects_an_active_child()
+    {
+        $this->visit('settings/account');
+
+        $menuItem = MenuItem::make(['title' => 'Parent Item']);
+        $menuItem->url('settings/account', 'Account');
+        $menuItem->url('reports', 'Reports');
+
+        $this->assertTrue($menuItem->hasActiveOnChild());
     }
 }
