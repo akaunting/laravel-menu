@@ -27,7 +27,7 @@ class Navbar extends Presenter
      */
     public function getMenuWithoutDropdownWrapper($item)
     {
-        return '<li' . $this->getActiveState($item) . '><a href="' . $item->getUrl() . '" ' . $item->getAttributes() . '>' . $item->getIcon() . ' ' . $item->title . '</a></li>' . PHP_EOL;
+        return '<li' . $this->getActiveState($item) . '><a href="' . $this->itemUrl($item) . '" ' . $item->getAttributes() . '>' . $item->getIcon() . ' ' . $this->itemTitle($item) . '</a></li>' . PHP_EOL;
     }
 
     /**
@@ -64,7 +64,7 @@ class Navbar extends Presenter
      */
     public function getHeaderWrapper($item)
     {
-        return '<li class="dropdown-header">' . $item->title . '</li>';
+        return '<li class="dropdown-header">' . $this->itemTitle($item) . '</li>';
     }
 
     /**
@@ -74,7 +74,7 @@ class Navbar extends Presenter
     {
         return '<li class="dropdown' . $this->getActiveStateOnChild($item, ' active') . '">
 		          <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-					' . $item->getIcon() . ' ' . $item->title . '
+					' . $item->getIcon() . ' ' . $this->itemTitle($item) . '
 			      	<b class="caret"></b>
 			      </a>
 			      <ul class="dropdown-menu">
@@ -89,13 +89,13 @@ class Navbar extends Presenter
      *
      * @param \Akaunting\Menu\MenuItem $item
      *
-     * @return string`
+     * @return string
      */
     public function getMultiLevelDropdownWrapper($item)
     {
         return '<li class="dropdown' . $this->getActiveStateOnChild($item, ' active') . '">
 		          <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-					' . $item->getIcon() . ' ' . $item->title . '
+					' . $item->getIcon() . ' ' . $this->itemTitle($item) . '
 			      	<b class="caret pull-right caret-right"></b>
 			      </a>
 			      <ul class="dropdown-menu">

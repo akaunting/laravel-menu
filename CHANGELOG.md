@@ -1,0 +1,28 @@
+# Changelog
+
+## 3.2.0 - Unreleased
+
+### Added
+- Laravel 11, 12 and 13 support (Laravel 9 and 10 are still supported).
+- `menu.escape` config option (default `true`).
+- `Presenter::itemTitle()`, `Presenter::itemUrl()` and `Presenter::itemId()` helpers for custom presenters.
+- `Menu::class` can now be resolved from the container and returns the same singleton as `menu()`.
+
+### Security
+- Menu titles, icons, URLs and attributes are now HTML-escaped in every presenter (stored XSS).
+- `javascript:`, `vbscript:` and `data:` URLs are replaced with `#`.
+- Invalid HTML attribute names are dropped instead of being printed.
+- Bindings are inserted literally: binding keys are no longer used as a regular expression, and `$1` / `\1` in binding values are no longer treated as back-references.
+- Only classes implementing `PresenterInterface` can be used as presenter.
+
+### Fixed
+- Rendering a menu that uses a view presenter returned a `View` object instead of a string, causing a `TypeError` in `Menu::get()`.
+- Bindings are now resolved for child items too, and no longer overwrite values changed after the item was created (for example with `order()`).
+- `Menu::modify()` no longer calls the callback with `null` when the menu does not exist.
+- Undefined style names no longer trigger an "undefined array key" error.
+- The Bootstrap 3 nested dropdown view used the wrong variable for the active state.
+- Metronic and Zurb presenters no longer depend on the global `Request` alias.
+- PHP 8.4 deprecation for an implicitly nullable parameter in `MenuBuilder::whereTitle()`.
+
+### Changed
+- `laravelcollective/html` (abandoned) is no longer a dependency; it is registered only if the app installs it.

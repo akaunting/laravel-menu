@@ -3,20 +3,15 @@
 namespace Akaunting\Menu\Tests;
 
 use Akaunting\Menu\Provider;
-use Collective\Html\HtmlServiceProvider;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Facade;
 use Orchestra\Testbench\TestCase as OrchestraTestCase;
 
 abstract class TestCase extends OrchestraTestCase
 {
-    public function setUp(): void
-    {
-        parent::setUp();
-    }
-
     protected function getPackageProviders($app)
     {
         return [
-            HtmlServiceProvider::class,
             Provider::class,
         ];
     }
@@ -40,5 +35,15 @@ abstract class TestCase extends OrchestraTestCase
 
             'ordering' => false,
         ]);
+    }
+
+    /**
+     * Make the given URI the current request.
+     */
+    protected function visit(string $uri): void
+    {
+        $this->app->instance('request', Request::create('http://localhost/' . ltrim($uri, '/')));
+
+        Facade::clearResolvedInstance('request');
     }
 }

@@ -3,7 +3,6 @@
 namespace Akaunting\Menu\Presenters\Admin;
 
 use Akaunting\Menu\Presenters\Presenter;
-use Illuminate\Support\Str;
 
 class Argon extends Presenter
 {
@@ -35,9 +34,9 @@ class Argon extends Presenter
     public function getMenuWithoutDropdownWrapper($item)
     {
         $html = '<li class="nav-item">';
-        $html .= '  <a class="nav-link' . $this->getActiveState($item) . '" href="' . $item->getUrl() . '" ' . $item->getAttributes() . '>';
+        $html .= '  <a class="nav-link' . $this->getActiveState($item) . '" href="' . $this->itemUrl($item) . '" ' . $item->getAttributes() . '>';
         $html .=      $item->getIcon();
-        $html .= '    <span class="nav-link-text">' . $item->title . '</span>';
+        $html .= '    <span class="nav-link-text">' . $this->itemTitle($item) . '</span>';
         $html .= '  </a>';
         $html .= '</li>' . PHP_EOL;
 
@@ -91,7 +90,7 @@ class Argon extends Presenter
      */
     public function getHeaderWrapper($item)
     {
-        return '<h6 class="navbar-heading p-0 text-muted">' . $item->title . '</h6>';
+        return '<h6 class="navbar-heading p-0 text-muted">' . $this->itemTitle($item) . '</h6>';
     }
 
     /**
@@ -99,12 +98,12 @@ class Argon extends Presenter
      */
     public function getMenuWithDropDownWrapper($item)
     {
-        $id = Str::slug($item->title);
+        $id = $this->itemId($item);
 
         return '<li class="nav-item">
     <a class="nav-link' . $this->getActiveStateOnChild($item) . '" href="#navbar-' . $id . '" data-toggle="collapse" role="button" aria-expanded="false" aria-controls="navbar-' . $id . '">
         ' . $item->getIcon() . '
-        <span class="nav-link-text">' . $item->title . '</span>
+        <span class="nav-link-text">' . $this->itemTitle($item) . '</span>
     </a>
     <div class="collapse' . $this->getShowStateOnChild($item) . '" id="navbar-' . $id . '">
         <ul class="nav nav-sm flex-column">
@@ -120,16 +119,16 @@ class Argon extends Presenter
      *
      * @param \Akaunting\Menu\MenuItem $item
      *
-     * @return string`
+     * @return string
      */
     public function getMultiLevelDropdownWrapper($item)
     {
-        $id = Str::slug($item->title);
+        $id = $this->itemId($item);
 
         return '<li class="nav-item">
     <a class="nav-link' . $this->getActiveState($item) . '" href="#navbar-' . $id . '" data-toggle="collapse" role="button" aria-expanded="false" aria-controls="navbar-' . $id . '">
         ' . $item->getIcon() . '
-        <span class="nav-link-text">' . $item->title . '</span>
+        <span class="nav-link-text">' . $this->itemTitle($item) . '</span>
     </a>
     <div class="collapse' . $this->getShowStateOnChild($item) . '" id="navbar-' . $id . '">
         <ul class="nav nav-sm flex-column">

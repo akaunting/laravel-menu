@@ -3,6 +3,8 @@
 namespace Akaunting\Menu\Presenters;
 
 use Akaunting\Menu\MenuItem;
+use Akaunting\Menu\Support\Html;
+use Illuminate\Support\Str;
 
 abstract class Presenter implements PresenterInterface
 {
@@ -13,6 +15,7 @@ abstract class Presenter implements PresenterInterface
      */
     public function getOpenTagWrapper()
     {
+        return '';
     }
 
     /**
@@ -22,6 +25,7 @@ abstract class Presenter implements PresenterInterface
      */
     public function getCloseTagWrapper()
     {
+        return '';
     }
 
     /**
@@ -33,6 +37,7 @@ abstract class Presenter implements PresenterInterface
      */
     public function getMenuWithoutDropdownWrapper($item)
     {
+        return '';
     }
 
     /**
@@ -42,6 +47,7 @@ abstract class Presenter implements PresenterInterface
      */
     public function getDividerWrapper()
     {
+        return '';
     }
 
     /**
@@ -53,6 +59,7 @@ abstract class Presenter implements PresenterInterface
      */
     public function getHeaderWrapper($item)
     {
+        return '';
     }
 
     /**
@@ -64,6 +71,7 @@ abstract class Presenter implements PresenterInterface
      */
     public function getMenuWithDropDownWrapper($item)
     {
+        return '';
     }
 
     /**
@@ -75,6 +83,50 @@ abstract class Presenter implements PresenterInterface
      */
     public function getMultiLevelDropdownWrapper($item)
     {
+        return '';
+    }
+
+    /**
+     * Get the escaped title of the item, safe to print as HTML text.
+     *
+     * Titles given as Htmlable (e.g. HtmlString) are printed as-is.
+     *
+     * @param \Akaunting\Menu\MenuItem $item
+     *
+     * @return string
+     */
+    public function itemTitle($item)
+    {
+        return Html::escape($item->title);
+    }
+
+    /**
+     * Get the escaped URL of the item, safe to print inside an href attribute.
+     *
+     * @param \Akaunting\Menu\MenuItem $item
+     *
+     * @return string
+     */
+    public function itemUrl($item)
+    {
+        return Html::attribute($item->getUrl());
+    }
+
+    /**
+     * Get a DOM id built from the item title.
+     *
+     * @param \Akaunting\Menu\MenuItem $item
+     *
+     * @return string
+     */
+    public function itemId($item)
+    {
+        $title = $item->title;
+        $title = $title instanceof \Illuminate\Contracts\Support\Htmlable ? strip_tags($title->toHtml()) : (string) $title;
+
+        $id = Str::slug($title);
+
+        return $id !== '' ? $id : substr(md5($title . spl_object_id($item)), 0, 8);
     }
 
     /**

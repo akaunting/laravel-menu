@@ -3,6 +3,7 @@
 namespace Akaunting\Menu\Presenters\Foundation;
 
 use Akaunting\Menu\Presenters\Presenter;
+use Illuminate\Support\Facades\Request;
 
 class Zurb extends Presenter
 {
@@ -28,7 +29,7 @@ class Zurb extends Presenter
      */
     public function getMenuWithoutDropdownWrapper($item)
     {
-        return '<li' . $this->getActiveState($item) . '><a href="' . $item->getUrl() . '">' . $item->title . '</a></li>';
+        return '<li' . $this->getActiveState($item) . '><a href="' . $this->itemUrl($item) . '">' . $this->itemTitle($item) . '</a></li>';
     }
 
     /**
@@ -36,7 +37,7 @@ class Zurb extends Presenter
      */
     public function getActiveState($item)
     {
-        return \Request::is($item->getRequest()) ? ' class="is-active"' : null;
+        return Request::is($item->getRequest()) ? ' class="is-active"' : null;
     }
 
     /**
@@ -53,7 +54,7 @@ class Zurb extends Presenter
     public function getMenuWithDropDownWrapper($item)
     {
         return '<li class="dropdown dropdown-primary">
-                    <a class="dropdown-toggle" href="#">' . $item->title . '</a>
+                    <a class="dropdown-toggle" href="#">' . $this->itemTitle($item) . '</a>
                     <ul class="menu">
                       ' . $this->getChildMenuItems($item) . '
                     </ul>
@@ -67,7 +68,7 @@ class Zurb extends Presenter
     public function getMultiLevelDropdownWrapper($item)
     {
         return '<li>
-                  <a href="#">' . $item->title . '</a>
+                  <a href="#">' . $this->itemTitle($item) . '</a>
                   <ul class="menu">
                     ' . $this->getChildMenuItems($item) . '
                   </ul>
