@@ -3,6 +3,7 @@
 namespace Akaunting\Menu\Presenters\Admin;
 
 use Akaunting\Menu\Presenters\Presenter;
+use Akaunting\Menu\Support\Html;
 
 class Argon extends Presenter
 {
@@ -34,13 +35,31 @@ class Argon extends Presenter
     public function getMenuWithoutDropdownWrapper($item)
     {
         $html = '<li class="nav-item">';
-        $html .= '  <a class="nav-link' . $this->getActiveState($item) . '" href="' . $this->itemUrl($item) . '" ' . $item->getAttributes() . '>';
+        $html .= '  <a class="nav-link' . $this->getActiveState($item) . $this->getExtraClass($item) . '" href="' . $this->itemUrl($item) . '" ' . $item->getAttributesExcept(['class']) . '>';
         $html .=      $item->getIcon();
         $html .= '    <span class="nav-link-text">' . $this->itemTitle($item) . '</span>';
         $html .= '  </a>';
         $html .= '</li>' . PHP_EOL;
 
         return $html;
+    }
+
+    /**
+     * Get the "class" attribute of the item, merged into the link class.
+     *
+     * @param \Akaunting\Menu\MenuItem $item
+     *
+     * @return string
+     */
+    public function getExtraClass($item)
+    {
+        $class = is_array($item->attributes) ? ($item->attributes['class'] ?? null) : null;
+
+        if (empty($class)) {
+            return '';
+        }
+
+        return ' ' . Html::attribute(is_array($class) ? implode(' ', $class) : $class);
     }
 
     /**

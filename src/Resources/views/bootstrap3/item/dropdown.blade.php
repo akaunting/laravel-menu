@@ -5,6 +5,7 @@
   </a>
   <ul class="dropdown-menu" role="menu">
     @foreach ($item->getChilds() as $child)
+    	@continue($child->hidden())
     	@if ($child->hasChilds())
   			@include('menu::bootstrap3.child.dropdown', ['child' => $child])
     	@else

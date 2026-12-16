@@ -5,9 +5,11 @@ namespace Akaunting\Menu;
 use Closure;
 use Akaunting\Menu\Support\Html;
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Routing\Exceptions\UrlGenerationException;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 /**
  * @phpstan-consistent-constructor
@@ -373,7 +375,18 @@ class MenuItem implements Arrayable
     public function getUrl()
     {
         if (!empty($this->route)) {
-            $url = route($this->route[0], $this->route[1] ?? []);
+            try {
+                $url = route($this->route[0], $this->route[1] ?? []);
+            } catch (RouteNotFoundException | UrlGenerationException $e) {
+                // In debug mode the developer should see the broken route.
+                if (static::isDebug()) {
+                    throw $e;
+                }
+
+                static::reportBrokenRoute($e);
+
+                return url('/#');
+            }
 
             return !is_null($this->fragment) ? $url . '#' . $this->fragment : $url;
         }
@@ -432,11 +445,69 @@ class MenuItem implements Arrayable
      */
     public function getAttributes()
     {
+        return $this->getAttributesExcept();
+    }
+
+    /**
+     * Get HTML attribute data without the given keys.
+     *
+     * Internal keys (active, inactive, icon, search_keywords) are always skipped.
+     *
+     * @param array $keys
+     *
+     * @return string
+     */
+    public function getAttributesExcept(array $keys = [])
+    {
         $attributes = is_array($this->attributes) ? $this->attributes : [];
 
-        Arr::forget($attributes, ['active', 'inactive', 'icon', 'search_keywords']);
+        Arr::forget($attributes, array_merge(['active', 'inactive', 'icon', 'search_keywords'], $keys));
 
         return Html::attributes($attributes);
+    }
+
+    /**
+     * Determine whether the item points to a route that is not registered.
+     *
+     * @return bool
+     */
+    public function hasMissingRoute()
+    {
+        if (empty($this->route) || !is_string($this->route[0] ?? null)) {
+            return false;
+        }
+
+        $app = app();
+
+        if (!$app->bound('router')) {
+            return false;
+        }
+
+        return !$app['router']->has($this->route[0]);
+    }
+
+    /**
+     * Determine whether the application runs in debug mode.
+     *
+     * @return bool
+     */
+    protected static function isDebug()
+    {
+        return (bool) app('config')->get('app.debug', false);
+    }
+
+    /**
+     * Log a menu item that points to a broken route.
+     *
+     * @param \Throwable $e
+     *
+     * @return void
+     */
+    protected static function reportBrokenRoute(\Throwable $e)
+    {
+        if (app()->bound('log')) {
+            app('log')->warning('Menu item skipped: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -683,6 +754,14 @@ class MenuItem implements Arrayable
      */
     public function hidden()
     {
+        // A menu item whose route does not exist (e.g. a module was disabled)
+        // is hidden in production instead of breaking the whole page.
+        if (!static::isDebug() && $this->hasMissingRoute()) {
+            static::reportBrokenRoute(new RouteNotFoundException("Route [{$this->route[0]}] not defined."));
+
+            return true;
+        }
+
         if (is_null($this->hideWhen)) {
             return false;
         }
