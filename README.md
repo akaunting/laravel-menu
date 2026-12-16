@@ -64,7 +64,7 @@ To restore the old behaviour of printing titles without escaping, set `'escape' 
 
 Custom presenters should print titles and URLs through `$this->itemTitle($item)` and `$this->itemUrl($item)`.
 
-## Upgrading from 3.1
+## Upgrading from 3.x to 4.0
 
 - `laravelcollective/html` is no longer required. If your app uses the `HTML` or `Form` facades, require `laravelcollective/html` in your own `composer.json` (Laravel 9/10 only); this package still registers it when it is installed.
 - Menu titles are now escaped. Wrap titles that intentionally contain HTML in `HtmlString`, or set `menu.escape` to `false`.

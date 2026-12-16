@@ -1,6 +1,11 @@
 # Changelog
 
-## 3.2.0 - Unreleased
+## 4.0.0 - 2026-12-16
+
+### Breaking changes
+- Menu titles are HTML-escaped by default. Wrap titles that intentionally contain HTML in `Illuminate\Support\HtmlString`, or set `menu.escape` to `false`.
+- `laravelcollective/html` is no longer installed with this package. Require it yourself if your app uses the `HTML` / `Form` facades (Laravel 9/10 only).
+- Presenters must implement `Akaunting\Menu\Presenters\PresenterInterface`; other classes throw `InvalidArgumentException`.
 
 ### Added
 - Laravel 11, 12 and 13 support (Laravel 9 and 10 are still supported).
