@@ -65,9 +65,11 @@ class Menu implements Countable
      */
     public function modify(string $name, Closure $callback): void
     {
-        $menu = collect($this->menu)->filter(function ($menu) use ($name) {
-            return $menu->getName() == $name;
-        })->first();
+        $menu = $this->instance($name);
+
+        if (is_null($menu)) {
+            return;
+        }
 
         $callback($menu);
     }

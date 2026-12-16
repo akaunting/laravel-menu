@@ -3,12 +3,15 @@
 namespace Akaunting\Menu;
 
 use Closure;
-use Collective\Html\HtmlFacade as HTML;
+use Akaunting\Menu\Support\Html;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
+/**
+ * @phpstan-consistent-constructor
+ */
 class MenuItem implements Arrayable
 {
     /**
@@ -45,59 +48,59 @@ class MenuItem implements Arrayable
     ];
 
     /**
-     * @var string
+     * @var string|null
      */
     public $url;
 
     /**
-     * @var string
+     * @var array|null
      */
     public $route;
 
     /**
-     * @var string
+     * @var string|null
      */
     public $fragment;
 
     /**
-     * @var string
+     * @var string|\Illuminate\Contracts\Support\Htmlable|null
      */
     public $title;
 
     /**
-     * @var string
+     * @var string|null
      */
     public $name;
 
     /**
-     * @var string
+     * @var string|null
      */
     public $icon;
 
     /**
-     * @var int
+     * @var int|null
      */
     public $parent;
 
     /**
-     * @var array
+     * @var array|null
      */
     public $attributes;
 
     /**
-     * @var bool
+     * @var bool|null
      */
     public $active;
 
     /**
-     * @var int
+     * @var int|null
      */
     public $order;
 
     /**
      * The hideWhen callback.
      *
-     * @var Closure
+     * @var \Closure|null
      */
     public $hideWhen;
 
@@ -191,12 +194,12 @@ class MenuItem implements Arrayable
      * Register new child menu with dropdown.
      *
      * @param $title
-     * @param callable $callback
+     * @param \Closure $callback
      * @param int $order
      * @param array $attributes
      * @param string|null $fragment
      *
-     * @return $this
+     * @return static
      */
     public function dropdown($title, \Closure $callback, $order = 0, array $attributes = [], $fragment = null)
     {
@@ -278,7 +281,7 @@ class MenuItem implements Arrayable
      *
      * @param array $properties
      *
-     * @return $this
+     * @return static
      */
     public function add(array $properties)
     {
@@ -322,7 +325,7 @@ class MenuItem implements Arrayable
      *
      * @param $title
      *
-     * @return $this
+     * @return static
      */
     public function addHeader($title)
     {
@@ -341,7 +344,7 @@ class MenuItem implements Arrayable
      *
      * @param $title
      *
-     * @return $this
+     * @return static
      */
     public function header($title)
     {
@@ -369,13 +372,13 @@ class MenuItem implements Arrayable
      */
     public function getUrl()
     {
-        if ($this->route !== null) {
-            $url = route($this->route[0], $this->route[1]);
+        if (!empty($this->route)) {
+            $url = route($this->route[0], $this->route[1] ?? []);
 
             return !is_null($this->fragment) ? $url . '#' . $this->fragment : $url;
         }
 
-        if (empty($this->url)) {
+        if (empty($this->url) || Html::isUnsafeUrl($this->url)) {
             return url("/#");
         }
 
@@ -397,18 +400,19 @@ class MenuItem implements Arrayable
      *
      * @param null|string $default
      *
-     * @return string
+     * @return string|null
      */
     public function getIcon($default = null)
     {
         if ($this->icon !== null && $this->icon !== '') {
-            return '<i class="' . $this->icon . '"></i>';
+            return '<i class="' . Html::attribute($this->icon) . '"></i>';
         }
+
         if ($default === null) {
             return $default;
         }
 
-        return '<i class="' . $default . '"></i>';
+        return '<i class="' . Html::attribute($default) . '"></i>';
     }
 
     /**
@@ -428,11 +432,11 @@ class MenuItem implements Arrayable
      */
     public function getAttributes()
     {
-        $attributes = $this->attributes ? $this->attributes : [];
+        $attributes = is_array($this->attributes) ? $this->attributes : [];
 
-        Arr::forget($attributes, ['active', 'icon', 'search_keywords']);
+        Arr::forget($attributes, ['active', 'inactive', 'icon', 'search_keywords']);
 
-        return HTML::attributes($attributes);
+        return Html::attributes($attributes);
     }
 
     /**
@@ -552,21 +556,21 @@ class MenuItem implements Arrayable
     /**
      * Get active attribute.
      *
-     * @return string
+     * @return mixed
      */
     public function getActiveAttribute()
     {
-        return Arr::get($this->attributes, 'active');
+        return is_array($this->attributes) ? Arr::get($this->attributes, 'active') : null;
     }
 
     /**
      * Get inactive attribute.
      *
-     * @return string
+     * @return mixed
      */
     public function getInactiveAttribute()
     {
-        return Arr::get($this->attributes, 'inactive');
+        return is_array($this->attributes) ? Arr::get($this->attributes, 'inactive') : null;
     }
 
     /**
@@ -662,8 +666,8 @@ class MenuItem implements Arrayable
     /**
      * Set hide condition for current menu item.
      *
-     * @param  Closure
-     * @return boolean
+     * @param  \Closure $callback
+     * @return $this
      */
     public function hideWhen(Closure $callback)
     {

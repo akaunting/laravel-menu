@@ -37,8 +37,8 @@ class Sidebar extends Presenter
     public function getMenuWithoutDropdownWrapper($item)
     {
         return '<li' . $this->getActiveState($item) . '>
-			<a href="' . $item->getUrl() . '" ' . $item->getAttributes() . '>'
-        . $item->getIcon() . ' ' . $item->title . '</a></li>' . PHP_EOL;
+			<a href="' . $this->itemUrl($item) . '" ' . $item->getAttributes() . '>'
+        . $item->getIcon() . ' ' . $this->itemTitle($item) . '</a></li>' . PHP_EOL;
     }
 
     /**
@@ -75,7 +75,7 @@ class Sidebar extends Presenter
      */
     public function getHeaderWrapper($item)
     {
-        return '<li class="dropdown-header">' . $item->title . '</li>';
+        return '<li class="dropdown-header">' . $this->itemTitle($item) . '</li>';
     }
 
     /**
@@ -88,7 +88,7 @@ class Sidebar extends Presenter
         return '
 		<li class="' . $this->getActiveStateOnChild($item) . ' panel panel-default" id="dropdown">
 			<a data-toggle="collapse" href="#' . $id . '">
-				' . $item->getIcon() . ' ' . $item->title . ' <span class="caret"></span>
+				' . $item->getIcon() . ' ' . $this->itemTitle($item) . ' <span class="caret"></span>
 			</a>
 			<div id="' . $id . '" class="panel-collapse collapse ' . $this->getActiveStateOnChild($item, 'in') . '">
 				<div class="panel-body">
@@ -106,7 +106,7 @@ class Sidebar extends Presenter
      *
      * @param \Akaunting\Menu\MenuItem $item
      *
-     * @return string`
+     * @return string
      */
     public function getMultiLevelDropdownWrapper($item)
     {
