@@ -15,6 +15,12 @@
             "email": "info@akaunting.com",
             "homepage": "https://akaunting.com",
             "role": "Developer"
+        },
+        {
+            "name": "Cüneyt Şentürk",
+            "email": "info@akaunting.com",
+            "homepage": "https://akaunting.com",
+            "role": "Developer"
         }
     ],
     "require": {
