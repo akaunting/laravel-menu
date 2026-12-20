@@ -1,6 +1,6 @@
 # Changelog
 
-## 4.0.1 - Unreleased
+## 4.0.1 - 2026-12-20
 
 ### Fixed
 - The menu instance is now `scoped` instead of a `singleton`, so menus no longer leak between requests or users on Laravel Octane and long-running queue workers. The facade no longer caches the instance.
