@@ -14,8 +14,8 @@ This package intends to create and manage menus and sidebars for your Laravel ap
 | 9.x     | 8.0 - 8.2 |
 | 10.x    | 8.1 - 8.3 |
 | 11.x    | 8.2 - 8.4 |
-| 12.x    | 8.2 - 8.4 |
-| 13.x    | 8.3 - 8.4 |
+| 12.x    | 8.2 - 8.5 |
+| 13.x    | 8.3 - 8.5 |
 
 ## Getting Started
 
@@ -61,6 +61,8 @@ $menu->url('inbox', new HtmlString('Inbox <span class="badge">3</span>'));
 ```
 
 To restore the old behaviour of printing titles without escaping, set `'escape' => false` in `config/menu.php`. URLs, icons and attributes are always escaped.
+
+In production (`app.debug` off), an item whose route is not registered, for example one added by a disabled module, is hidden and logged instead of breaking the page. In debug mode the exception is thrown so you can fix it.
 
 Custom presenters should print titles and URLs through `$this->itemTitle($item)` and `$this->itemUrl($item)`.
 

@@ -33,7 +33,9 @@ class Provider extends ServiceProvider
     {
         $this->registerHtmlPackage();
 
-        $this->app->singleton('menu', function ($app) {
+        // Scoped: a fresh instance per request / queued job, so menus never
+        // leak between users on Octane or long-running workers.
+        $this->app->scoped('menu', function ($app) {
             return new Menu($app['view'], $app['config']);
         });
 

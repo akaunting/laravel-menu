@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.0.1 - Unreleased
+
+### Fixed
+- The menu instance is now `scoped` instead of a `singleton`, so menus no longer leak between requests or users on Laravel Octane and long-running queue workers. The facade no longer caches the instance.
+- A menu item pointing to a route that does not exist (for example from a disabled module) is now hidden and logged in production instead of breaking the whole page. In debug mode the exception is still thrown.
+- Blade view presenters now respect `hideWhen()` and skip hidden items.
+- The Tailwind presenter printed the `class` attribute twice; the Argon presenter now merges the item's `class` into the link class as well.
+
+### Added
+- `MenuItem::getAttributesExcept(array $keys)` and `MenuItem::hasMissingRoute()`.
+- PHP 8.5 in the CI matrix (Laravel 12 and 13).
+
 ## 4.0.0 - 2026-12-16
 
 ### Breaking changes
